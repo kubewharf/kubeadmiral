@@ -65,6 +65,12 @@ func GetPodResourceRequests(podSpec *corev1.PodSpec) corev1.ResourceList {
 	}
 
 	for _, container := range podSpec.InitContainers {
+		for resourceName, resourceLimit := range container.Resources.Limits {
+			if _, ok := container.Resources.Requests[resourceName]; !ok {
+				MaxResources(corev1.ResourceList{resourceName: resourceLimit}, reqs)
+			}
+		}
+
 		MaxResources(container.Resources.Requests, reqs)
 	}
 
